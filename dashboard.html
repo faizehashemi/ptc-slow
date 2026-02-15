@@ -62,6 +62,22 @@
       background: #ffeef3;
     }
 
+    button.filter-btn {
+      background: #f0f0f0;
+      color: #333;
+      border: 1px solid #ccc;
+    }
+
+    button.filter-btn:hover {
+      background: #e0e0e0;
+    }
+
+    button.filter-btn.active {
+      background: #a00028;
+      color: #fff;
+      border-color: #a00028;
+    }
+
     .primary-link {
       display: inline-flex;
       align-items: center;
@@ -111,6 +127,29 @@
       padding: 30px 0;
     }
 
+    /* Type badges */
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 3px;
+      font-size: 11px;
+      font-weight: bold;
+      text-transform: uppercase;
+    }
+
+    .badge-tpi {
+      background: #e7f5ff;
+      color: #034c81;
+      border: 1px solid #b8e0f5;
+    }
+
+    .badge-asme {
+      background: #ffeef1;
+      color: #8a1f32;
+      border: 1px solid #f5b8c3;
+    }
+
+    /* Detail panel */
     .detail-panel {
       background: #fff;
       border: 1px solid #ddd;
@@ -141,6 +180,8 @@
 
     input[type="text"],
     input[type="date"],
+    input[type="number"],
+    select,
     textarea {
       width: 100%;
       border-radius: 4px;
@@ -191,22 +232,85 @@
       background: #ffeef1;
       color: #8a1f32;
     }
+
+    /* Accordion sections */
+    .edit-section {
+      margin-bottom: 15px;
+      border: 1px solid #e5e5e5;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .edit-section-header {
+      background: #f7f7f7;
+      padding: 10px 15px;
+      cursor: pointer;
+      font-weight: bold;
+      color: #a00028;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .edit-section-header:hover {
+      background: #f0f0f0;
+    }
+
+    .edit-section-body {
+      padding: 15px;
+      display: none;
+    }
+
+    .edit-section-body.open {
+      display: block;
+    }
+
+    .edit-section-header .arrow {
+      transition: transform 0.2s;
+    }
+
+    .edit-section-header.open .arrow {
+      transform: rotate(90deg);
+    }
+
+    /* ASME/TPI conditional sections */
+    .section-asme-edit { display: none; }
+    .section-tpi-edit { display: none; }
+
+    .checkbox-inline {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+    }
+
+    .checkbox-inline label {
+      text-transform: none;
+      font-size: 13px;
+    }
   </style>
 </head>
 <body>
-   <!-- Navbar --> <site-nav></site-nav>
-   <script type="module" src="./site-nav.js"></script>
+  <!-- Navbar -->
+  <site-nav></site-nav>
+  <script type="module" src="./site-nav.js"></script>
+
   <h1>Proposal Dashboard</h1>
   <p class="subtitle">Review, edit, delete or download saved proposals.</p>
 
   <div class="actions">
     <button id="refreshBtn">Refresh List</button>
     <a href="enkwairi.html" class="primary-link" target="_blank" rel="noopener">Create New Proposal</a>
+    <span style="border-left:1px solid #ccc; margin:0 5px;"></span>
+    <button class="filter-btn active" data-filter="all">All</button>
+    <button class="filter-btn" data-filter="TPI">TPI</button>
+    <button class="filter-btn" data-filter="ASME">ASME</button>
   </div>
 
   <table id="proposalTable">
     <thead>
       <tr>
+        <th>Type</th>
         <th>Reference No.</th>
         <th>Company</th>
         <th>Date</th>
@@ -216,7 +320,7 @@
     </thead>
     <tbody>
       <tr>
-        <td colspan="5" class="placeholder">Loading proposals...</td>
+        <td colspan="6" class="placeholder">Loading proposals...</td>
       </tr>
     </tbody>
   </table>
@@ -224,58 +328,248 @@
   <section id="detailPanel" class="detail-panel hidden">
     <h2>Edit Proposal</h2>
     <form id="editForm">
-      <div class="detail-grid">
-        <div>
-          <label for="edit_ref_no">Reference No.</label>
-          <input type="text" id="edit_ref_no" name="ref_no" required />
+
+      <!-- Section: Basic Info -->
+      <div class="edit-section">
+        <div class="edit-section-header open" data-target="sec-basic">
+          Basic Information <span class="arrow">&#9654;</span>
         </div>
-        <div>
-          <label for="edit_revision">Revision</label>
-          <input type="text" id="edit_revision" name="revision" />
+        <div class="edit-section-body open" id="sec-basic">
+          <div class="detail-grid">
+            <div>
+              <label for="edit_proposal_type">Proposal Type</label>
+              <select id="edit_proposal_type" name="proposal_type">
+                <option value="TPI">TPI</option>
+                <option value="ASME">ASME</option>
+              </select>
+            </div>
+            <div>
+              <label for="edit_ref_no">Reference No.</label>
+              <input type="text" id="edit_ref_no" name="ref_no" required />
+            </div>
+            <div>
+              <label for="edit_revision">Revision</label>
+              <input type="text" id="edit_revision" name="revision" />
+            </div>
+            <div>
+              <label for="edit_date">Date</label>
+              <input type="date" id="edit_date" name="date" />
+            </div>
+            <div>
+              <label for="edit_rn_number">RN Number</label>
+              <input type="text" id="edit_rn_number" name="rn_number" />
+            </div>
+            <div>
+              <label for="edit_internal_reference">Internal Reference</label>
+              <input type="text" id="edit_internal_reference" name="internal_reference" />
+            </div>
+          </div>
         </div>
-        <div>
-          <label for="edit_date">Date</label>
-          <input type="date" id="edit_date" name="date" />
+      </div>
+
+      <!-- Section: Client Details -->
+      <div class="edit-section">
+        <div class="edit-section-header" data-target="sec-client">
+          Client Details <span class="arrow">&#9654;</span>
         </div>
-        <div>
-          <label for="edit_company_name">Company Name</label>
-          <input type="text" id="edit_company_name" name="company_name" />
+        <div class="edit-section-body" id="sec-client">
+          <div class="detail-grid">
+            <div>
+              <label for="edit_company_name">Company Name</label>
+              <input type="text" id="edit_company_name" name="company_name" />
+            </div>
+            <div>
+              <label for="edit_branch">Branch</label>
+              <input type="text" id="edit_branch" name="branch" />
+            </div>
+            <div>
+              <label for="edit_client_location">Client Location</label>
+              <input type="text" id="edit_client_location" name="client_location" />
+            </div>
+            <div>
+              <label for="edit_tel">Telephone</label>
+              <input type="text" id="edit_tel" name="tel" />
+            </div>
+            <div>
+              <label for="edit_fax">Fax</label>
+              <input type="text" id="edit_fax" name="fax" />
+            </div>
+            <div>
+              <label for="edit_direct_no">Direct No.</label>
+              <input type="text" id="edit_direct_no" name="direct_no" />
+            </div>
+            <div style="grid-column: 1 / -1;">
+              <label for="edit_address_block">Address</label>
+              <textarea id="edit_address_block" name="address_block"></textarea>
+            </div>
+            <div style="grid-column: 1 / -1;">
+              <label for="edit_subject_line">Subject / Title Line</label>
+              <textarea id="edit_subject_line" name="subject_line" style="min-height:60px;"></textarea>
+            </div>
+          </div>
         </div>
-        <div>
-          <label for="edit_branch">Branch</label>
-          <input type="text" id="edit_branch" name="branch" />
+      </div>
+
+      <!-- Section: ASME Specifics -->
+      <div class="edit-section section-asme-edit">
+        <div class="edit-section-header" data-target="sec-asme">
+          ASME Details <span class="arrow">&#9654;</span>
         </div>
-        <div>
-          <label for="edit_tel">Telephone</label>
-          <input type="text" id="edit_tel" name="tel" />
+        <div class="edit-section-body" id="sec-asme">
+          <div class="detail-grid">
+            <div class="checkbox-inline">
+              <input type="checkbox" id="edit_asme_cert_u" name="asme_cert_u" value="true" /> <label for="edit_asme_cert_u">U Stamp</label>
+            </div>
+            <div class="checkbox-inline">
+              <input type="checkbox" id="edit_asme_cert_u2" name="asme_cert_u2" value="true" /> <label for="edit_asme_cert_u2">U2 Stamp</label>
+            </div>
+            <div class="checkbox-inline">
+              <input type="checkbox" id="edit_asme_cert_r" name="asme_cert_r" value="true" /> <label for="edit_asme_cert_r">R Stamp</label>
+            </div>
+            <div class="checkbox-inline">
+              <input type="checkbox" id="edit_asme_cert_nbic" name="asme_cert_nbic" value="true" /> <label for="edit_asme_cert_nbic">NBIC/NBBI</label>
+            </div>
+            <div style="grid-column: 1 / -1;">
+              <label for="edit_asme_demo_item_desc">Demonstration Item</label>
+              <textarea id="edit_asme_demo_item_desc" name="asme_demo_item_desc" style="min-height:60px;"></textarea>
+            </div>
+            <div>
+              <label for="edit_asme_jr_visits">JR Visits</label>
+              <input type="number" id="edit_asme_jr_visits" name="asme_jr_visits" min="0" />
+            </div>
+            <div>
+              <label for="edit_asme_pjr_visits">PJR Visits</label>
+              <input type="number" id="edit_asme_pjr_visits" name="asme_pjr_visits" min="0" />
+            </div>
+            <div>
+              <label for="edit_asme_equipment_type">Equipment Type</label>
+              <input type="text" id="edit_asme_equipment_type" name="asme_equipment_type" />
+            </div>
+            <div>
+              <label for="edit_asme_stamp_type">Stamp Type</label>
+              <input type="text" id="edit_asme_stamp_type" name="asme_stamp_type" />
+            </div>
+            <div>
+              <label for="edit_asme_size_category">Size Category</label>
+              <input type="text" id="edit_asme_size_category" name="asme_size_category" />
+            </div>
+            <div>
+              <label for="edit_asme_quantity">Quantity Tier</label>
+              <input type="text" id="edit_asme_quantity" name="asme_quantity" />
+            </div>
+            <div>
+              <label for="edit_asme_unit_price">Unit Price (AED)</label>
+              <input type="text" id="edit_asme_unit_price" name="asme_unit_price" />
+            </div>
+            <div>
+              <label for="edit_asme_price_with_vat">Price with VAT (AED)</label>
+              <input type="text" id="edit_asme_price_with_vat" name="asme_price_with_vat" />
+            </div>
+          </div>
         </div>
-        <div>
-          <label for="edit_fax">Fax</label>
-          <input type="text" id="edit_fax" name="fax" />
+      </div>
+
+      <!-- Section: TPI Specifics -->
+      <div class="edit-section section-tpi-edit">
+        <div class="edit-section-header" data-target="sec-tpi">
+          TPI Details <span class="arrow">&#9654;</span>
         </div>
-        <div>
-          <label for="edit_direct_no">Direct No.</label>
-          <input type="text" id="edit_direct_no" name="direct_no" />
+        <div class="edit-section-body" id="sec-tpi">
+          <div class="detail-grid">
+            <div>
+              <label for="edit_tpi_day_rate">Day Rate (AED)</label>
+              <input type="number" id="edit_tpi_day_rate" name="tpi_day_rate" min="0" />
+            </div>
+            <div>
+              <label for="edit_tpi_visit_rate">Visit Rate (AED)</label>
+              <input type="number" id="edit_tpi_visit_rate" name="tpi_visit_rate" min="0" />
+            </div>
+            <div>
+              <label for="edit_tpi_holiday_multiplier">Holiday Multiplier</label>
+              <input type="number" id="edit_tpi_holiday_multiplier" name="tpi_holiday_multiplier" min="1" step="0.5" />
+            </div>
+            <div>
+              <label for="edit_tpi_vat_rate">VAT %</label>
+              <input type="number" id="edit_tpi_vat_rate" name="tpi_vat_rate" min="0" step="0.5" />
+            </div>
+            <div>
+              <label for="edit_tpi_repetitive_test_rate">Repetitive Test Rate</label>
+              <input type="number" id="edit_tpi_repetitive_test_rate" name="tpi_repetitive_test_rate" min="0" />
+            </div>
+            <div>
+              <label for="edit_tpi_visit_type">Visit Type</label>
+              <select id="edit_tpi_visit_type" name="tpi_visit_type">
+                <option value="8hr_day">8-hour Day</option>
+                <option value="4hr_visit">4-hour Visit</option>
+                <option value="holiday_2x">Holiday (2x)</option>
+              </select>
+            </div>
+            <div>
+              <label for="edit_tpi_ndt_responsibility">NDT Responsibility</label>
+              <select id="edit_tpi_ndt_responsibility" name="tpi_ndt_responsibility">
+                <option value="client">Client Arranged</option>
+                <option value="ptc">PTC Arranged</option>
+                <option value="third_party">Third-party</option>
+              </select>
+            </div>
+            <div>
+              <label for="edit_tpi_lab_name">Lab Name</label>
+              <input type="text" id="edit_tpi_lab_name" name="tpi_lab_name" />
+            </div>
+          </div>
         </div>
-        <div>
-          <label for="edit_person1_name">Person 1 – Name</label>
-          <input type="text" id="edit_person1_name" name="person1_name" />
+      </div>
+
+      <!-- Section: Payment & Validity -->
+      <div class="edit-section">
+        <div class="edit-section-header" data-target="sec-payment">
+          Payment & Validity <span class="arrow">&#9654;</span>
         </div>
-        <div>
-          <label for="edit_person1_title">Person 1 – Title</label>
-          <input type="text" id="edit_person1_title" name="person1_title" />
-        </div>
-        <div>
-          <label for="edit_person2_name">Person 2 – Name</label>
-          <input type="text" id="edit_person2_name" name="person2_name" />
-        </div>
-        <div>
-          <label for="edit_person2_title">Person 2 – Title</label>
-          <input type="text" id="edit_person2_title" name="person2_title" />
-        </div>
-        <div style="grid-column: 1 / -1;">
-          <label for="edit_address_block">Address</label>
-          <textarea id="edit_address_block" name="address_block"></textarea>
+        <div class="edit-section-body" id="sec-payment">
+          <div class="detail-grid">
+            <div>
+              <label for="edit_payment_milestones">Payment Milestones</label>
+              <input type="text" id="edit_payment_milestones" name="payment_milestones" />
+            </div>
+            <div>
+              <label for="edit_payment_timeline">Payment Timeline (days)</label>
+              <input type="number" id="edit_payment_timeline" name="payment_timeline" min="0" />
+            </div>
+            <div>
+              <label for="edit_bank_details_id">Bank Details</label>
+              <select id="edit_bank_details_id" name="bank_details_id">
+                <option value="default">PTC Default Bank</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div class="checkbox-inline">
+              <input type="checkbox" id="edit_lpo_required" name="lpo_required" value="true" /> <label for="edit_lpo_required">LPO Required</label>
+            </div>
+            <div>
+              <label for="edit_validity_period">Validity Period</label>
+              <input type="text" id="edit_validity_period" name="validity_period" />
+            </div>
+            <div>
+              <label for="edit_prepared_by">Prepared By</label>
+              <input type="text" id="edit_prepared_by" name="prepared_by" />
+            </div>
+            <div>
+              <label for="edit_prepared_by_contact">Contact Number</label>
+              <input type="text" id="edit_prepared_by_contact" name="prepared_by_contact" />
+            </div>
+            <div>
+              <label for="edit_signature_authority">Signature Authority</label>
+              <input type="text" id="edit_signature_authority" name="signature_authority" />
+            </div>
+            <div>
+              <label for="edit_accepting_person_name">Accepting Person</label>
+              <input type="text" id="edit_accepting_person_name" name="accepting_person_name" />
+            </div>
+            <div>
+              <label for="edit_accepting_person_designation">Accepting Designation</label>
+              <input type="text" id="edit_accepting_person_designation" name="accepting_person_designation" />
+            </div>
+          </div>
         </div>
       </div>
 
@@ -290,44 +584,82 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.46.1/dist/umd/supabase.js"></script>
+  <script src="scopeData.js"></script>
+  <script src="pricingData.js"></script>
   <script src="proposalGenerator.js"></script>
   <script>
     (function () {
-      const supabaseUrl = 'https://mrixkgkbtrsvcqprtfex.supabase.co';
-      const supabaseAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1yaXhrZ2tidHJzdmNxcHJ0ZmV4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjMyMTIyMjEsImV4cCI6MjA3ODc4ODIyMX0.W3ih6gRmUAuUZ6_CSUzRCtSBFHlar9XOiTgWWaQuVyo';
-      const supabaseClient = window.supabase.createClient(supabaseUrl, supabaseAnonKey);
+      var supabaseUrl = 'https://mrixkgkbtrsvcqprtfex.supabase.co';
+      var supabaseAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1yaXhrZ2tidHJzdmNxcHJ0ZmV4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjMyMTIyMjEsImV4cCI6MjA3ODc4ODIyMX0.W3ih6gRmUAuUZ6_CSUzRCtSBFHlar9XOiTgWWaQuVyo';
+      var supabaseClient = window.supabase.createClient(supabaseUrl, supabaseAnonKey);
 
-      const tableBody = document.querySelector('#proposalTable tbody');
-      const refreshBtn = document.getElementById('refreshBtn');
-      const detailPanel = document.getElementById('detailPanel');
-      const editForm = document.getElementById('editForm');
-      const updateBtn = document.getElementById('updateBtn');
-      const cancelEditBtn = document.getElementById('cancelEditBtn');
-      const toast = document.getElementById('toast');
+      var tableBody = document.querySelector('#proposalTable tbody');
+      var refreshBtn = document.getElementById('refreshBtn');
+      var detailPanel = document.getElementById('detailPanel');
+      var editForm = document.getElementById('editForm');
+      var updateBtn = document.getElementById('updateBtn');
+      var cancelEditBtn = document.getElementById('cancelEditBtn');
+      var toast = document.getElementById('toast');
+      var typeSelect = document.getElementById('edit_proposal_type');
 
-      let proposals = [];
-      let activeProposal = null;
+      var proposals = [];
+      var activeProposal = null;
+      var currentFilter = 'all';
 
       refreshBtn.addEventListener('click', loadProposals);
       tableBody.addEventListener('click', handleTableClick);
       updateBtn.addEventListener('click', handleUpdate);
-      cancelEditBtn.addEventListener('click', () => {
+      cancelEditBtn.addEventListener('click', function () {
         activeProposal = null;
         detailPanel.classList.add('hidden');
         editForm.reset();
       });
+
+      // Filter buttons
+      document.querySelectorAll('.filter-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.filter-btn').forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          currentFilter = btn.dataset.filter;
+          renderTable();
+        });
+      });
+
+      // Accordion toggle
+      document.querySelectorAll('.edit-section-header').forEach(function (header) {
+        header.addEventListener('click', function () {
+          var body = document.getElementById(header.dataset.target);
+          if (body) {
+            body.classList.toggle('open');
+            header.classList.toggle('open');
+          }
+        });
+      });
+
+      // Type select — show/hide ASME vs TPI sections
+      typeSelect.addEventListener('change', updateEditSections);
+
+      function updateEditSections() {
+        var type = typeSelect.value;
+        document.querySelectorAll('.section-asme-edit').forEach(function (el) {
+          el.style.display = type === 'ASME' ? '' : 'none';
+        });
+        document.querySelectorAll('.section-tpi-edit').forEach(function (el) {
+          el.style.display = type === 'TPI' ? '' : 'none';
+        });
+      }
 
       loadProposals();
 
       async function loadProposals() {
         setTablePlaceholder('Loading proposals...');
         try {
-          const { data, error } = await supabaseClient
+          var result = await supabaseClient
             .from('proposals')
             .select('*')
             .order('created_at', { ascending: false });
-          if (error) throw error;
-          proposals = data || [];
+          if (result.error) throw result.error;
+          proposals = result.data || [];
           renderTable();
         } catch (error) {
           console.error(error);
@@ -337,79 +669,90 @@
       }
 
       function setTablePlaceholder(message) {
-        tableBody.innerHTML = `<tr><td colspan="5" class="placeholder">${message}</td></tr>`;
+        tableBody.innerHTML = '<tr><td colspan="6" class="placeholder">' + message + '</td></tr>';
       }
 
       function renderTable() {
-        if (!proposals.length) {
-          setTablePlaceholder('No proposals saved yet. Click "Create New Proposal" to add one.');
+        var filtered = proposals;
+        if (currentFilter !== 'all') {
+          filtered = proposals.filter(function (r) { return (r.proposal_type || 'TPI') === currentFilter; });
+        }
+
+        if (!filtered.length) {
+          setTablePlaceholder(currentFilter !== 'all'
+            ? 'No ' + currentFilter + ' proposals found.'
+            : 'No proposals saved yet. Click "Create New Proposal" to add one.');
           return;
         }
 
-        tableBody.innerHTML = proposals.map(record => {
-          const id = record.id || record.ref_no;
-          const company = record.company_name || '—';
-          const date = record.date || '—';
-          const revision = record.revision || '00';
-          return `
-            <tr data-id="${id}">
-              <td>${record.ref_no || '—'}</td>
-              <td>${company}</td>
-              <td>${date}</td>
-              <td>${revision}</td>
-              <td>
-                <div class="table-actions">
-                  <button type="button" class="secondary" data-action="edit" data-id="${id}">Edit</button>
-                  <button type="button" class="secondary" data-action="download" data-id="${id}">Download PDF</button>
-                  <button type="button" data-action="delete" data-id="${id}">Delete</button>
-                </div>
-              </td>
-            </tr>
-          `;
+        tableBody.innerHTML = filtered.map(function (record) {
+          var id = record.id || record.ref_no;
+          var type = record.proposal_type || 'TPI';
+          var badgeClass = type === 'ASME' ? 'badge-asme' : 'badge-tpi';
+          return '<tr data-id="' + id + '">' +
+            '<td><span class="badge ' + badgeClass + '">' + type + '</span></td>' +
+            '<td>' + (record.ref_no || '\u2014') + '</td>' +
+            '<td>' + (record.company_name || '\u2014') + '</td>' +
+            '<td>' + (record.date || '\u2014') + '</td>' +
+            '<td>' + (record.revision || '00') + '</td>' +
+            '<td><div class="table-actions">' +
+              '<button type="button" class="secondary" data-action="edit" data-id="' + id + '">Edit</button>' +
+              '<button type="button" class="secondary" data-action="download" data-id="' + id + '">Download PDF</button>' +
+              '<button type="button" data-action="delete" data-id="' + id + '">Delete</button>' +
+            '</div></td></tr>';
         }).join('');
       }
 
       function handleTableClick(event) {
-        const button = event.target.closest('button[data-action]');
+        var button = event.target.closest('button[data-action]');
         if (!button) return;
-        const id = button.dataset.id;
-        const action = button.dataset.action;
-        const record = proposals.find(item => (item.id || item.ref_no) == id);
+        var id = button.dataset.id;
+        var action = button.dataset.action;
+        var record = proposals.find(function (item) { return (item.id || item.ref_no) == id; });
         if (!record) return;
 
-        if (action === 'edit') {
-          startEdit(record);
-        } else if (action === 'delete') {
-          deleteProposal(record);
-        } else if (action === 'download') {
-          downloadProposal(record);
-        }
+        if (action === 'edit') startEdit(record);
+        else if (action === 'delete') deleteProposal(record);
+        else if (action === 'download') downloadProposal(record);
       }
 
       function startEdit(record) {
         activeProposal = record;
         detailPanel.classList.remove('hidden');
-        for (const [key, value] of Object.entries(record)) {
-          const field = editForm.elements.namedItem(key);
-          if (field) {
-            field.value = value || '';
+
+        // Populate all simple fields
+        for (var key in record) {
+          if (!record.hasOwnProperty(key)) continue;
+          var field = editForm.elements.namedItem(key);
+          if (!field) continue;
+
+          if (field.type === 'checkbox') {
+            field.checked = record[key] === 'true' || record[key] === true;
+          } else {
+            field.value = record[key] || '';
           }
         }
+
+        // Handle checkboxes for ASME certs and TPI locations
+        ['asme_cert_u', 'asme_cert_u2', 'asme_cert_r', 'asme_cert_nbic', 'lpo_required'].forEach(function (k) {
+          var el = document.getElementById('edit_' + k);
+          if (el) el.checked = record[k] === 'true' || record[k] === true;
+        });
+
+        updateEditSections();
       }
 
       async function deleteProposal(record) {
-        if (!confirm('Delete this proposal permanently?')) {
-          return;
-        }
+        if (!confirm('Delete this proposal permanently?')) return;
         try {
-          const { error } = await supabaseClient.from('proposals').delete().eq('id', record.id);
-          if (error) throw error;
+          var result = await supabaseClient.from('proposals').delete().eq('id', record.id);
+          if (result.error) throw result.error;
           showToast('Proposal deleted.', 'success');
           detailPanel.classList.add('hidden');
           await loadProposals();
         } catch (error) {
           console.error(error);
-          showToast(`Delete failed: ${error.message}`, 'error');
+          showToast('Delete failed: ' + error.message, 'error');
         }
       }
 
@@ -422,7 +765,7 @@
           await window.ProposalGenerator.generatePdf(record);
         } catch (error) {
           console.error(error);
-          showToast(`Download failed: ${error.message}`, 'error');
+          showToast('Download failed: ' + error.message, 'error');
         }
       }
 
@@ -431,37 +774,42 @@
           showToast('Select a proposal to edit first.', 'info');
           return;
         }
-        const formData = new FormData(editForm);
-        const payload = {};
-        formData.forEach((value, key) => {
+        var formData = new FormData(editForm);
+        var payload = {};
+        formData.forEach(function (value, key) {
           payload[key] = value;
         });
+
+        // Checkboxes
+        ['asme_cert_u', 'asme_cert_u2', 'asme_cert_r', 'asme_cert_nbic', 'lpo_required'].forEach(function (k) {
+          var el = document.getElementById('edit_' + k);
+          if (el) payload[k] = el.checked ? 'true' : 'false';
+        });
+
         try {
-          const { error } = await supabaseClient
+          var result = await supabaseClient
             .from('proposals')
             .update(payload)
             .eq('id', activeProposal.id);
-          if (error) throw error;
+          if (result.error) throw result.error;
           showToast('Proposal updated.', 'success');
           activeProposal = null;
           detailPanel.classList.add('hidden');
           await loadProposals();
         } catch (error) {
           console.error(error);
-          showToast(`Update failed: ${error.message}`, 'error');
+          showToast('Update failed: ' + error.message, 'error');
         }
       }
 
-      function showToast(message, type = 'info') {
+      function showToast(message, type) {
+        type = type || 'info';
         toast.textContent = message;
-        toast.className = `status-message ${type}`;
+        toast.className = 'status-message ' + type;
         toast.style.display = 'block';
-        setTimeout(() => {
-          toast.style.display = 'none';
-        }, 4000);
+        setTimeout(function () { toast.style.display = 'none'; }, 4000);
       }
     })();
   </script>
 </body>
 </html>
-
